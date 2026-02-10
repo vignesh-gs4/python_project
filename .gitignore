@@ -2,6 +2,20 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
+.env
+venv/
+.env/
+.idea/
+.vscode/
+
+#database related info
+db.sqlite3
+*.db
+*.sqlite3
+
+#env
+.env
 
 # C extensions
 *.so
