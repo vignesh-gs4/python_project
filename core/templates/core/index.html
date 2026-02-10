@@ -1,0 +1,208 @@
+{% extends 'core/base.html' %}
+
+{% block extra_css %}
+<style>
+    .best-deal-card {
+        background: linear-gradient(to right, #fffdf2, #ffffff);
+        border: 2px solid #ffc107 !important;
+        /* border-warning color */
+    }
+
+    .ring-2 {
+        box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.5);
+        /* Approximate ring-2 behavior */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="px-4 py-5 my-5 text-center bg-white rounded-3 shadow-lg border-bottom border-primary border-4"
+    style="background: linear-gradient(to bottom right, #ffffff, #f0f8ff);">
+    <i class="bi bi-cart-check-fill text-primary display-1 mb-3"></i>
+    <h1 class="display-4 fw-bold text-dark">Smart Price Comparison</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4 text-secondary">Stop overpaying! Compare prices across major Indian retailers instantly and
+            find the absolute lowest deal for your favorite tech.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center mb-5">
+    <div class="col-md-9">
+        <form method="POST" class="d-flex gap-2 shadow-sm p-2 bg-white rounded-pill border">
+            {% csrf_token %}
+            <input type="text" name="product" class="form-control form-control-lg border-0 rounded-pill ps-4"
+                placeholder="Search for a product (e.g. Samsung S24 Ultra)..." required
+                value="{{ result.product|default:'' }}" style="box-shadow: none;">
+            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold">Search</button>
+        </form>
+    </div>
+</div>
+
+<!-- Features Section (Visible when no results) -->
+{% if not result %}
+<div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+    <div class="col d-flex align-items-start">
+        <div class="icon-square bg-light text-dark flex-shrink-0 me-3">
+            <i class="bi bi-lightning-charge-fill fs-3 text-warning"></i>
+        </div>
+        <div>
+            <h2 class="h4 fw-bold">Instant Comparison</h2>
+            <p>Get real-time prices from Amazon, Flipkart, Croma, and more in milliseconds.</p>
+        </div>
+    </div>
+    <div class="col d-flex align-items-start">
+        <div class="icon-square bg-light text-dark flex-shrink-0 me-3">
+            <i class="bi bi-shield-check-fill fs-3 text-success"></i>
+        </div>
+        <div>
+            <h2 class="h4 fw-bold">Verified Deals</h2>
+            <p>We filter out spam and show only trusted sellers with the best ratings.</p>
+        </div>
+    </div>
+    <div class="col d-flex align-items-start">
+        <div class="icon-square bg-light text-dark flex-shrink-0 me-3">
+            <i class="bi bi-graph-down-arrow fs-3 text-primary"></i>
+        </div>
+        <div>
+            <h2 class="h4 fw-bold">Lowest Price First</h2>
+            <p>Our smart algorithm automatically highlights the absolute cheapest option for you.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-2">
+    <h3 class="fw-light m-0">Results for "<span class="fw-bold text-primary">{{ result.product }}</span>"</h3>
+    {% if result.lowest_price %}
+    <span class="badge bg-success fs-5 shadow-sm">
+        Lowest Price: ₹{{ result.lowest_price }}
+    </span>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    {% if not result.prices %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-search text-muted display-4"></i>
+        <h3 class="text-secondary mt-3">No exact matching results found.</h3>
+        <p class="text-muted">Try a more specific product name.</p>
+    </div>
+    {% else %}
+    {% for item in result.prices %}
+    <div class="col-12">
+        <!-- Card Design -->
+
+
+        <div class="card border-0 shadow-sm overflow-hidden h-100 {% if forloop.first and result.prices.number == 1 %}best-deal-card ring-2{% endif %}"
+            style="transition: transform 0.3s ease, box-shadow 0.3s ease;"
+            onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 20px rgba(0,0,0,0.1)'"
+            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,.075)'">
+
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <!-- Image -->
+                    <div class="col-md-2 text-center mb-3 mb-md-0">
+                        <div class="bg-white p-2 rounded d-flex align-items-center justify-content-center border"
+                            style="height: 120px; width: 120px; margin: 0 auto;">
+                            {% if item.image %}
+                            <img src="{{ item.image }}" alt="{{ item.title }}" class="img-fluid"
+                                style="max-height: 100%; object-fit: contain;">
+                            {% else %}
+                            <i class="bi bi-image text-muted fs-1"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="col-md-7">
+                        {% if forloop.first and result.prices.number == 1 %}
+                        <div class="badge bg-warning text-dark mb-2 px-3 py-1 fw-bold shadow-sm rounded-pill">
+                            <i class="bi bi-trophy-fill"></i> Best Deal
+                        </div>
+                        {% endif %}
+                        <h5 class="fw-bold text-dark mb-2 text-truncate-2">{{ item.title }}</h5>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-light text-dark border me-2">
+                                <i class="bi bi-shop"></i> {{ item.store }}
+                            </span>
+                            {% if forloop.first and result.prices.number == 1 %}
+                            <span class="text-success small fw-bold">
+                                <i class="bi bi-check-circle-fill"></i> Unbeatable Price
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Action -->
+                    <div class="col-md-3 text-md-end text-center border-start-md ps-md-4 mt-3 mt-md-0">
+                        <div class="mb-2">
+                            <span class="display-6 fw-bold text-dark">{{ item.price }}</span>
+                        </div>
+                        {% if item.link %}
+                        <a href="{{ item.link }}" target="_blank"
+                            class="btn btn-primary w-100 rounded-pill fw-bold shadow-sm">
+                            Buy Now <i class="bi bi-arrow-right-short fs-5 align-middle"></i>
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary w-100 rounded-pill" disabled>No Link</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination (styled) -->
+    <div class="col-12 mt-5">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if result.prices.has_previous %}
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 border-0 shadow-sm"
+                        href="?product={{ result.product|urlencode }}&page=1" title="First">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 border-0 shadow-sm"
+                        href="?product={{ result.product|urlencode }}&page={{ result.prices.previous_page_number }}"
+                        title="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link border-0 bg-transparent fw-bold text-muted">
+                        Page {{ result.prices.number }} / {{ result.prices.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if result.prices.has_next %}
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 border-0 shadow-sm"
+                        href="?product={{ result.product|urlencode }}&page={{ result.prices.next_page_number }}"
+                        title="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 border-0 shadow-sm"
+                        href="?product={{ result.product|urlencode }}&page={{ result.prices.paginator.num_pages }}"
+                        title="Last">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
